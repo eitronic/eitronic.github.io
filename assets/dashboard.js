@@ -160,7 +160,7 @@ if(!home) {
 async function read() {
   if(Date.now()>=limitedUntil) {
     try {
-      const api='https://api.github.com/repos/eitronic/accountability-data/contents/public.json?ref=main';
+      const api='https://api.github.com/repos/eitronic/accountability-data/contents/public.json?ref=main&t='+Date.now();
       const r=await fetch(api,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000),
         headers:{Accept:'application/vnd.github.raw+json'}});
       if(r.status===403||r.status===429) limitedUntil=Date.now()+120000;
