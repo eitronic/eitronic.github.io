@@ -95,3 +95,5 @@ h2{font-size:29px}h3{font-size:23px}
 nav{flex-direction:column;padding:17px 0 9px}nav div{gap:26px}
 h1{font-size:10.3vw}progress{width:18vw}
 }
+.map b{white-space:nowrap}
+.map b:nth-child(-n+3){position:sticky;left:0;background:var(--paper);z-index:1;box-shadow:3px 0 var(--paper)}

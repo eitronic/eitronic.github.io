@@ -7,7 +7,6 @@ lang: en-US
 markdown: kramdown
 permalink: /writing/:year/:month/:day/:title/
 plugins:
-  - jekyll-feed
   - jekyll-sitemap
   - jekyll-seo-tag
 defaults:

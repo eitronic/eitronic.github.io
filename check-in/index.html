@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; connect-src https://api.github.com; img-src 'self'; style-src 'self'; form-action 'none'; manifest-src 'self'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Check-in">
+<title>Daily check-in · eitronic</title>
+<link rel="icon" href="/assets/sun.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main class="wrap">
+<div class="heading"><a class="brand" href="/"><img width="32" height="32" src="/assets/sun.svg" alt="">eitronic</a>
+<a href="/accountability/" target="_blank" rel="noopener noreferrer">Public record ↗</a></div>
+<h1>Daily check-in<span>.</span></h1>
+<p id="status" role="status" aria-live="polite">Owner sign-in required.</p>
+<noscript>Enable JavaScript to sign in.</noscript>
+<form id="login" method="post">
+<label for="user">GitHub account</label>
+<input id="user" value="eitronic" readonly autocomplete="username">
+<label for="key">Fine-grained GitHub token</label>
+<input id="key" type="password" autocomplete="current-password" required spellcheck="false" autocapitalize="none">
+<button class="primary" id="sign" disabled>Sign in</button>
+<p>Use a dedicated token for the public data repository. This page keeps it in memory until you sign out, leave or reload.</p>
+<details><summary>Set up access</summary>
+<p><a href="https://github.com/settings/personal-access-tokens/new?name=Daily+check-in&amp;target_name=eitronic&amp;contents=write&amp;expires_in=90" rel="noopener noreferrer" target="_blank">Create a fine-grained token on GitHub</a>. Select <b>Only select repositories</b> and choose <b>accountability-data</b> alone. Grant <b>Contents → Read and write</b> plus the required read-only metadata. Choose an expiration.</p>
+<p>Save it as the password for this page in your password manager. Never use your GitHub password, a classic token or a token that can edit the website.</p>
+</details>
+</form>
+<fieldset id="editor" disabled hidden>
+<div class="controls"><button id="prev" aria-label="Previous day">←</button><input type="date" id="date" aria-label="Check-in date" min="1900-01-01"><button id="next" aria-label="Next day">→</button><button id="now">Today</button></div>
+<p id="when"></p>
+<div id="list"></div>
+<p>Changes publish automatically. Uncheck to clear a completion. Tap Missed again to clear a miss.</p>
+<div class="heading"><h2>Commitments</h2><button id="add" class="primary">+ Add</button></div>
+<div id="manage"></div>
+<form id="entry" hidden>
+<h3 id="title"></h3>
+<label for="label">Public name</label>
+<input id="label" type="text" required maxlength="80" autocomplete="off">
+<div id="startRow"><label for="start">Start date</label>
+<input id="start" type="date" min="1900-01-01" required></div>
+<label for="type">Schedule</label>
+<select id="type"><option value="weekdays">Daily or selected weekdays</option><option value="weekly_target">Weekly target</option><option value="monthly_target">Monthly target</option></select>
+<div id="days"></div>
+<div id="goal"><label for="target">Number of days</label><input id="target" type="number" inputmode="numeric" step="1" min="1" required></div>
+<p id="effect"></p>
+<p>Names, targets, results and revisions are public. Only enter information you want to publish.</p>
+<div class="controls"><button class="primary" id="publish">Publish</button><button type="button" id="cancel">Cancel</button></div>
+</form>
+<div class="heading bottom"><button id="reload">Refresh</button><button id="out">Sign out</button></div>
+</fieldset>
+</main>
+</body></html>
