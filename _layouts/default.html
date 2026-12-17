@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#10151c">
+<script src="/assets/theme.js"></script>
 {% seo %}
 <link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="/feed.xml">
 <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v={{ site.time | date: '%s' }}">
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <header><nav class="wrap" aria-label="Main">
-<a href="/" class="brand"><img src="/assets/sun.svg" width="39" height="39" alt="">{{ site.title | escape }}</a>
+{% include theme.html %}
 <div><a href="/" {% if page.url == '/' %}aria-current="page"{% endif %}>Home</a>
 <a href="/writing/" {% if page.url contains '/writing/' %}aria-current="page"{% endif %}>Writing</a>
 <a href="/accountability/" {% if page.url == '/accountability/' %}aria-current="page"{% endif %}>Accountability</a></div>

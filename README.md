@@ -4,6 +4,10 @@
 
 GitHub Pages builds this public repository with Jekyll. The separate [data repository](https://github.com/eitronic/accountability-data) contains one public JSON file. Check-ins commit directly to the data repository so they do not trigger site builds. GitHub handles authentication and writes. No Google project, external task app, database, paid service or server is required.
 
+## Appearance
+
+The site opens in dark mode, including the check-in page. Use the moon at the upper left to switch to light mode and the sun to return to dark mode. A browser that allows local storage remembers the chosen theme across visits. The only saved preference is the word `light` or `dark`.
+
 ## First sign-in
 
 1. Open [GitHub’s fine-grained token form](https://github.com/settings/personal-access-tokens/new?name=Daily+check-in&target_name=eitronic&contents=write&expires_in=90) as the repository owner. Pick a short expiration you can renew. Select **Only select repositories** and **eitronic/accountability-data** alone. Give **Contents → Read and write** plus the required read-only metadata. Review the summary before generating it. Never grant the editor access to the blog.
@@ -24,9 +28,9 @@ All names, schedules, outcomes, revisions and commit timestamps are **public**. 
 
 ## Read the dashboard
 
-A check means completed, a cross means explicitly missed, a question mark means unreported and a dash means unscheduled. A dot marks an upcoming scheduled day. The rate is completions divided by completions plus misses, across the selected commitment versions. With no reports the rate is undefined. Unknown days are counted separately. Weekly and monthly progress counts distinct completion days against the actual goal, independently of this rate. A closed period below target with unresolved days is labeled **Incomplete reports**. A partial first or last period keeps the full calendar target.
+Each commitment has one heatmap. From top to bottom the rows are M, T, W, Th, F, Sa, Su. Columns run left to right by week. The first year runs from December 16, 2026 through December 15, 2027, inclusive. A new year starts each December 16 in New York. Earlier records remain in the data repository and can still be corrected in the editor.
 
-Weeks begin Monday. Choose a date for that week, month and calendar year. The filter changes statistics and maps. Use the year selector for older activity. Select a square to see its week. The combined map shows completion counts in blue, then misses, unknowns and unscheduled days in that priority. Individual maps and the daily table give exact outcomes.
+Blue means completed and rust means explicitly missed. Blue-gray marks unreported days, outlined squares are unscheduled and light gray indicates upcoming days. Hover over a square to inspect the date and status. Changing a schedule without changing the name keeps the history together. Renaming preserves the old name on its original dates.
 
 The dashboard polls while visible, initially every 20 seconds and then every two minutes when quiet. Other tabs on the same origin receive a refresh signal when available. Anonymous GitHub API limits apply. A cached fallback may be several minutes behind. The editor always reads the authenticated repository file.
 
