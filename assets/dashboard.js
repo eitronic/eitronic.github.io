@@ -23,7 +23,7 @@ function map(list,year,detail) {
   const wrap=node('div',undefined,'scroll'), grid=node('div',undefined,'map');
   wrap.append(grid);
   const col=d=>2+Math.floor((parse(d)-parse(week(start)))/604800000);
-  grid.style.gridTemplateColumns='30px repeat('+(col(end)-1)+',1fr)';
+  grid.style.gridTemplateColumns='30px repeat('+(col(end)-1)+',minmax(0,1fr))';
   function place(cell,x,y) {
     cell.style.gridColumn=x;
     cell.style.gridRow=y;
@@ -72,9 +72,10 @@ function historyTable() {
   head.append(node('th','Name'));
   for(const d of days) {
     const h=node('th',format(d,{weekday:'short'}));
-    h.append(node('small',format(d,{month:'numeric',day:'numeric'})));
+    h.append(node('small',format(d,{day:'numeric'})));
     head.append(h);
   }
+  t.createCaption().textContent=format(first)+' – '+format(days[6]);
   const body=t.createTBody();
   for(const c of cs.filter(c=>c.start_date<=days[6]&&(!c.end_date||c.end_date>=first))) {
     const r=body.insertRow(), name=node('th',c.label);
