@@ -27,18 +27,3 @@ export function series(commitments,grid) {
   }
   return groups;
 }
-
-// Let the last and first partial weeks of adjacent months have their own
-// columns so that the gutter always falls on a true month boundary.
-export function monthBlocks(grid) {
-  const blocks=[];
-  for(const day of grid.days) {
-    if(!blocks.length || day.date.endsWith('-01')) {
-      blocks.push({first:day.column,days:[]});
-    }
-    const block=blocks.at(-1);
-    block.columns=day.column-block.first+1;
-    block.days.push({...day,column:block.columns});
-  }
-  return blocks;
-}

@@ -1,6 +1,6 @@
 import {validate,report,today,parse,active} from './model.js?v=2';
-import {yearGrid,series,monthBlocks} from './calendar.js?v=2';
-import {score} from './score.js';
+import {yearGrid,series} from './calendar.js?v=3';
+import {score,summaryText} from './score.js?v=2';
 
 const maps=document.getElementById('maps');
 const status=document.getElementById('status');
@@ -10,28 +10,21 @@ const labels={done:'Completed',missed:'Missed',unknown:'Not yet recorded',unsche
 const dateText=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',dateStyle:'full'});
 let day,old,loading=false,timer,quiet=0,limitedUntil=0;
 
-function showScore(standing) {
-  const {complete,tracked,elapsed,result,distance,rate}=standing;
+function showScore({result,rate},{verdict,counts,condition}) {
   const summary=document.getElementById('summary');
   summary.dataset.result=result;
   summary.hidden=false;
-  document.getElementById('verdict').textContent=result;
+  document.getElementById('verdict').textContent=verdict;
   const percent=document.getElementById('rate');
   // Do not let a rounded percentage contradict the threshold.
   percent.textContent=rate===null?'—':rate<80&&rate>=79.95?'<80%':
     rate.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
   summary.querySelector('.meter div').style.width=(rate??0)+'%';
-  const dayCount=n=>n+(n===1?' day':' days');
-  const counts=document.getElementById('counts');
-  counts.textContent=dayCount(elapsed)+' elapsed · '+complete+' fully complete';
-  if(elapsed!==tracked) counts.textContent+=' · '+tracked+' scheduled';
-  let line='Waiting for the first check-in';
-  if(result==='Winner') line=distance+' incomplete '+(distance===1?'day':'days in a row')+' to fall below 80%';
-  if(result==='Loser') line=distance+' complete '+(distance===1?'day':'days in a row')+' to reach 80%';
-  document.getElementById('distance').textContent=line;
+  document.getElementById('counts').textContent=counts;
+  document.getElementById('distance').textContent=condition;
 }
 
-function heatmap(label,versions,blocks,reportStatus,index) {
+function heatmap(label,versions,grid,reportStatus,index) {
   const section=document.createElement('section');
   // Give each series its own hue, evenly distributed as new names are added.
   section.style.setProperty('--hue',String(Math.round((203+index*137.508)%360)));
@@ -40,52 +33,46 @@ function heatmap(label,versions,blocks,reportStatus,index) {
   const map=document.createElement('div');
   map.className='map';
   section.append(name,map);
-  const axis=document.createElement('div');
-  axis.className='axis';
-  for(const text of weekdays) {
-    const el=document.createElement('span');
-    el.className='weekday';
-    el.textContent=text;
-    axis.append(el);
+  map.style.setProperty('--weeks',grid.columns);
+  function place(tag,cls,column,row) {
+    const el=document.createElement(tag);
+    el.className=cls;
+    el.style.gridColumnStart=column;
+    el.style.gridRowStart=row;
+    map.append(el);
+    return el;
   }
-  map.append(axis);
-  for(const {days,columns} of blocks) {
-    const month=document.createElement('div');
-    month.className='month-block';
-    month.style.setProperty('--weeks',columns);
-    const heading=document.createElement('span');
-    heading.className='month';
-    const text=months[Number(days[0].date.slice(5,7))-1];
-    const rest=document.createElement('span');
-    rest.className='suffix';
-    rest.textContent=text.slice(1);
-    heading.append(text[0],rest);
-    month.append(heading);
-    for(const {date,column,row} of days) {
-      const version=versions.find(c=>active(c,date));
-      const key=version?reportStatus(version,date):'unscheduled';
-      const cell=document.createElement('i');
-      cell.className=key;
-      cell.style.gridColumn=column;
-      cell.style.gridRow=row;
-      cell.dataset.date=date;
-      cell.title=dateText.format(parse(date))+' · '+labels[key];
-      cell.setAttribute('role','img');
-      cell.setAttribute('aria-label',cell.title);
-      month.append(cell);
+  weekdays.forEach((text,i)=>{place('span','weekday',1,i+2).textContent=text});
+  for(const {date,column,row} of grid.days) {
+    const month=Number(date.slice(5,7))-1;
+    if(date===grid.start||date.endsWith('-01')) {
+      const heading=place('span','month',column,1);
+      const rest=document.createElement('span');
+      rest.className='suffix';
+      rest.textContent=months[month].slice(1);
+      heading.append(months[month][0],rest);
     }
-    map.append(month);
+    const version=versions.find(c=>active(c,date));
+    const key=version?reportStatus(version,date):'unscheduled';
+    const cell=place('i',key,column,row);
+    // Tint by the actual date, even when a week straddles two months.
+    cell.dataset.month=month;
+    cell.style.setProperty('--tone',[5,0,4,-1,5,1,6,0,5,-1,4,0][month]+'%');
+    cell.dataset.date=date;
+    cell.title=dateText.format(parse(date))+' · '+labels[key];
+    cell.setAttribute('role','img');
+    cell.setAttribute('aria-label',cell.title);
   }
   return section;
 }
 function render(data,now) {
   const grid=yearGrid(now);
   const {status:reportStatus}=report(data,now);
-  showScore(score(data.commitments,now,reportStatus));
-  const blocks=monthBlocks(grid);
+  const standing=score(data.commitments,now,reportStatus);
+  showScore(standing,summaryText(standing,data.commitments,now,reportStatus));
   const sections=[];
   for(const [label,versions] of series(data.commitments,grid)) {
-    sections.push(heatmap(label,versions,blocks,reportStatus,sections.length));
+    sections.push(heatmap(label,versions,grid,reportStatus,sections.length));
   }
   maps.replaceChildren(...sections);
 }

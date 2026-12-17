@@ -30,3 +30,24 @@ export function score(commitments,now,status) {
   }
   return {complete,tracked,elapsed,...standing(complete,tracked)};
 }
+
+export function summaryText({complete,tracked,result,distance},commitments,now,status) {
+  if(!tracked) return {
+    verdict:'Today is your first chance.',
+    counts:'0/0 days doing what you said you would do',
+    condition:'You will become a winner if you check off everything on your first scheduled day.'
+  };
+  const winning=result==='Winner';
+  const current=commitments.filter(c=>scheduled(c,now)).map(c=>status(c,now));
+  const todayOpen=current.includes('unknown')&&!current.includes('missed');
+  const tomorrow=shift(now,1);
+  const next=todayOpen?'today':commitments.some(c=>scheduled(c,tomorrow))?'tomorrow':'on your next scheduled day';
+  const when=distance===1?next:'on each of the next '+distance+' scheduled days';
+  return {
+    verdict:'Today, you are still a '+result.toLowerCase()+', but what about tomorrow?',
+    counts:complete+'/'+tracked+' days doing what you said you would do',
+    condition:winning
+      ? 'You will become a loser if you leave anything unchecked '+when+'.'
+      : 'You will become a winner if you check everything off '+when+'.'
+  };
+}

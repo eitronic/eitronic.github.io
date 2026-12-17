@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {score,standing,firstDay} from '../assets/score.js';
-import {yearGrid,monthBlocks} from '../assets/calendar.js';
+import {score,standing,firstDay,summaryText} from '../assets/score.js';
+import {yearGrid} from '../assets/calendar.js';
 import {report,shift} from '../assets/model.js';
 
 test('status uses the exact 80% boundary in both directions',()=>{
@@ -48,15 +48,26 @@ test('historical schedules, days off, and annual rollover do not erase progress'
   assert.equal(result.rate,100);
   assert.equal(evaluate([],1,[]).result,'Pending');
 });
-test('month gutters split partial weeks without losing any dates',()=>{
-  for(const now of [firstDay,'2028-02-29','2029-12-16']) {
-    const grid=yearGrid(now),blocks=monthBlocks(grid);
-    assert.equal(blocks.length,13);
-    assert.deepEqual(blocks.flatMap(b=>b.days.map(d=>d.date)),grid.days.map(d=>d.date));
-    for(const b of blocks){
-      assert.equal(new Set(b.days.map(d=>d.date.slice(0,7))).size,1);
-      assert.equal(b.days[0].column,1);
-      assert.equal(b.days.at(-1).column,b.columns);
-    }
-  }
+test('days in a shared week occupy the same column across month boundaries',()=>{
+  const {days}=yearGrid(firstDay);
+  const end=days.find(d=>d.date==='2026-12-31');
+  const start=days.find(d=>d.date==='2027-01-01');
+  assert.equal(end.column,start.column);
+  assert.equal(end.row+1,start.row);
+});
+test('summary follows the score, open days and schedule',()=>{
+  const text=(n,total,k='done',list=items)=>summaryText(
+    {complete:n,tracked:total,...standing(n,total)},list,firstDay,()=>k);
+  assert.deepEqual(text(1,1),{
+    verdict:'Today, you are still a winner, but what about tomorrow?',
+    counts:'1/1 days doing what you said you would do',
+    condition:'You will become a loser if you leave anything unchecked tomorrow.'
+  });
+  assert.equal(text(4,5,'unknown').condition,'You will become a loser if you leave anything unchecked today.');
+  assert.equal(text(3,4).condition,'You will become a winner if you check everything off tomorrow.');
+  assert.equal(text(0,1,'missed').condition,'You will become a winner if you check everything off on each of the next 4 scheduled days.');
+  assert.equal(text(4,4).condition,'You will become a loser if you leave anything unchecked on each of the next 2 scheduled days.');
+  assert.equal(text(1,1,'done',[]).condition,'You will become a loser if you leave anything unchecked on your next scheduled day.');
+  assert.equal(text(3,4).counts,'3/4 days doing what you said you would do');
+  assert.equal(text(3,4).verdict,'Today, you are still a loser, but what about tomorrow?');
 });

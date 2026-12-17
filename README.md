@@ -34,7 +34,7 @@ Winner means at least 80% of scheduled days were complete. Loser means below 80%
 
 Each commitment has one heatmap. From top to bottom the rows are M, T, W, Th, F, Sa, Su. Columns run left to right by week. The first year runs from December 16, 2026 through December 15, 2027, inclusive. A new year starts each December 16 in New York. Earlier records remain in the data repository and can still be corrected in the editor.
 
-Each commitment has a different color. Bright squares show completions, rust means explicitly missed, a muted shade marks unreported days, outlined squares are unscheduled and faint squares are upcoming. Hover over a square to inspect the date and status. Changing a schedule without changing the name keeps the history together. Renaming preserves the old name on its original dates.
+Each commitment has a different color. Subtle changes in shade mark month boundaries, including those within a week. Bright squares show completions, rust means explicitly missed, a muted shade marks unreported days, outlined squares are unscheduled and faint squares are upcoming. Hover over a square to inspect the date and status. Changing a schedule without changing the name keeps the history together. Renaming preserves the old name on its original dates.
 
 The dashboard polls while visible, initially every 20 seconds and then every two minutes when quiet. Other tabs on the same origin receive a refresh signal when available. Anonymous GitHub API limits apply. A cached fallback may be several minutes behind. The editor always reads the authenticated repository file.
 
