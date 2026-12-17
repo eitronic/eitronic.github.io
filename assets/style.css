@@ -16,13 +16,10 @@ a:hover,.entry:hover h3,.heading a:hover{color:var(--accent);text-decoration:und
 main.wrap{padding:60px 0 86px;min-height:72vh}
 h1,h2,h3{font:normal 36px/1.13 Georgia,'Times New Roman',serif;letter-spacing:-.03em;margin:0}
 h1{font-size:clamp(40px,6.5vw,70px);line-height:1.06;letter-spacing:-.05em;margin-bottom:18px}
-h1 em,h1 span,.heading a span,.entry span{color:var(--accent)}
+.heading h1{font-size:36px;line-height:1.13;letter-spacing:-.03em;margin:0}
+h1 span,.heading a span,.entry span{color:var(--accent)}
 h3{font-size:26px;letter-spacing:-.02em}
-.hero{display:grid;grid-template-columns:51% 49%;align-items:center;margin:0 0 58px}
-.hero img{width:100%;height:auto}
-.hero h1{font-size:clamp(52px,7.4vw,82px);line-height:1.02;margin-bottom:24px}
 p,time,.legend,#today,.back,.controls{color:var(--muted)}
-.hero p{max-width:380px;font-size:19px;margin:0}
 .ruled{border-top:1px solid #aab4b9;margin-top:46px;padding-top:26px}
 .heading,.legend,.controls,.manage,.progress{flex-wrap:wrap}
 .heading{margin-bottom:20px}
@@ -76,11 +73,8 @@ th:first-child{text-align:left}
 nav{min-height:74px;gap:6px}nav div{font-size:14px;gap:14px}
 .brand{font-size:24px;gap:7px}.brand img{width:30px;height:30px}
 main.wrap{padding:38px 0 56px}
-.hero{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-bottom:28px}
-.hero img{width:min(100%,400px);align-self:center}
-.hero p{font-size:17px}.hero h1{font-size:clamp(43px,13.9vw,68px);margin-bottom:16px}
 .ruled{margin-top:32px;padding-top:20px}
-h2{font-size:29px}h3{font-size:23px}
+.heading h1,h2{font-size:29px}h3{font-size:23px}
 .heading{gap:10px;margin-bottom:14px}.heading a{font-size:14px}
 .entry{display:grid;grid-template-columns:1fr auto;gap:7px}
 .entry div{grid-column:1}.entry span{grid-area:2/2}

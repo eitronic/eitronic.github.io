@@ -2,13 +2,8 @@
 layout: default
 title: Writing and accountability
 ---
-<div class="hero">
- <div><h1>Writing <em>&amp;</em><br>accountability<span>.</span></h1>
- <p>Essays, notes, and a public record of the commitments I keep.</p></div>
- <img width="560" height="350" src="/assets/ridge.svg" alt="">
-</div>
-<section class="ruled">
-<div class="heading"><h2>Latest writing</h2><a href="/writing/">All writing <span>→</span></a></div>
+<section>
+<div class="heading"><h1>Latest writing</h1><a href="/writing/">All writing <span>→</span></a></div>
 {% for entry in site.posts limit:3 %}{% include row.html %}{% else %}<p>No essays published yet.</p>{% endfor %}
 </section>
 <section class="ruled">
