@@ -44,7 +44,7 @@ export function summaryText({complete,tracked,result,distance},commitments,now,s
   const next=todayOpen?'today':commitments.some(c=>scheduled(c,tomorrow))?'tomorrow':'on your next scheduled day';
   const when=distance===1?next:'on each of the next '+distance+' scheduled days';
   return {
-    verdict:'Today, you are still a '+result.toLowerCase()+', but what about tomorrow?',
+    verdict:'Today, you are a '+result.toLowerCase()+', but what about tomorrow?',
     counts:complete+'/'+tracked+' days doing what you said you would do',
     condition:winning
       ? 'You will become a loser if you leave anything unchecked '+when+'.'

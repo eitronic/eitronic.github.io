@@ -59,7 +59,7 @@ test('summary follows the score, open days and schedule',()=>{
   const text=(n,total,k='done',list=items)=>summaryText(
     {complete:n,tracked:total,...standing(n,total)},list,firstDay,()=>k);
   assert.deepEqual(text(1,1),{
-    verdict:'Today, you are still a winner, but what about tomorrow?',
+    verdict:'Today, you are a winner, but what about tomorrow?',
     counts:'1/1 days doing what you said you would do',
     condition:'You will become a loser if you leave anything unchecked tomorrow.'
   });
@@ -69,5 +69,5 @@ test('summary follows the score, open days and schedule',()=>{
   assert.equal(text(4,4).condition,'You will become a loser if you leave anything unchecked on each of the next 2 scheduled days.');
   assert.equal(text(1,1,'done',[]).condition,'You will become a loser if you leave anything unchecked on your next scheduled day.');
   assert.equal(text(3,4).counts,'3/4 days doing what you said you would do');
-  assert.equal(text(3,4).verdict,'Today, you are still a loser, but what about tomorrow?');
+  assert.equal(text(3,4).verdict,'Today, you are a loser, but what about tomorrow?');
 });
