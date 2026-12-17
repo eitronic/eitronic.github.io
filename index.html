@@ -1,11 +1,8 @@
 ---
 layout: default
-title: Writing and accountability
+title: Latest writing
 ---
 <section>
 <div class="heading"><h1>Latest writing</h1><a href="/writing/">All writing <span>→</span></a></div>
 {% for entry in site.posts limit:3 %}{% include row.html %}{% else %}<p>No essays published yet.</p>{% endfor %}
-</section>
-<section class="ruled">
-<div class="heading"><h2>Public record</h2><a href="/accountability/">View dashboard <span>→</span></a></div>
 </section>

@@ -1,5 +1,6 @@
 import {validate,report,today,parse,active} from './model.js?v=2';
-import {yearGrid,series} from './calendar.js';
+import {yearGrid,series,monthBlocks} from './calendar.js?v=2';
+import {score} from './score.js';
 
 const maps=document.getElementById('maps');
 const status=document.getElementById('status');
@@ -9,56 +10,82 @@ const labels={done:'Completed',missed:'Missed',unknown:'Not yet recorded',unsche
 const dateText=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',dateStyle:'full'});
 let day,old,loading=false,timer,quiet=0,limitedUntil=0;
 
-function heatmap(label,versions,grid,reportStatus) {
+function showScore(standing) {
+  const {complete,tracked,elapsed,result,distance,rate}=standing;
+  const summary=document.getElementById('summary');
+  summary.dataset.result=result;
+  summary.hidden=false;
+  document.getElementById('verdict').textContent=result;
+  const percent=document.getElementById('rate');
+  // Do not let a rounded percentage contradict the threshold.
+  percent.textContent=rate===null?'—':rate<80&&rate>=79.95?'<80%':
+    rate.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
+  summary.querySelector('.meter div').style.width=(rate??0)+'%';
+  const dayCount=n=>n+(n===1?' day':' days');
+  const counts=document.getElementById('counts');
+  counts.textContent=dayCount(elapsed)+' elapsed · '+complete+' fully complete';
+  if(elapsed!==tracked) counts.textContent+=' · '+tracked+' scheduled';
+  let line='Waiting for the first check-in';
+  if(result==='Winner') line=distance+' incomplete '+(distance===1?'day':'days in a row')+' to fall below 80%';
+  if(result==='Loser') line=distance+' complete '+(distance===1?'day':'days in a row')+' to reach 80%';
+  document.getElementById('distance').textContent=line;
+}
+
+function heatmap(label,versions,blocks,reportStatus,index) {
   const section=document.createElement('section');
+  // Give each series its own hue, evenly distributed as new names are added.
+  section.style.setProperty('--hue',String(Math.round((203+index*137.508)%360)));
   const name=document.createElement('h2');
   name.textContent=label;
   const map=document.createElement('div');
   map.className='map';
-  map.style.setProperty('--weeks',grid.columns);
   section.append(name,map);
-
-  function place(tag,col,row,cls) {
-    const el=document.createElement(tag);
-    el.className=cls;
-    el.style.gridColumnStart=col;
-    el.style.gridRowStart=row;
-    map.append(el);
-    return el;
+  const axis=document.createElement('div');
+  axis.className='axis';
+  for(const text of weekdays) {
+    const el=document.createElement('span');
+    el.className='weekday';
+    el.textContent=text;
+    axis.append(el);
   }
-  weekdays.forEach((text,i)=>{
-    place('span',1,i+2,'weekday').textContent=text;
-  });
-  for(const {date,column,row} of grid.days) {
-    if(date===grid.start||date.endsWith('-01')) {
-      const month=Number(date.slice(5,7))-1;
-      const heading=place('span',column,1,'month');
-      const rest=document.createElement('span');
-      rest.className='suffix';
-      rest.textContent=months[month].slice(1);
-      heading.append(months[month][0],rest);
-      if(month===0) {
-        const year=document.createElement('span');
-        year.textContent=' ’'+date.slice(2,4);
-        heading.append(year);
-      }
+  map.append(axis);
+  for(const {days,columns} of blocks) {
+    const month=document.createElement('div');
+    month.className='month-block';
+    month.style.setProperty('--weeks',columns);
+    const heading=document.createElement('span');
+    heading.className='month';
+    const text=months[Number(days[0].date.slice(5,7))-1];
+    const rest=document.createElement('span');
+    rest.className='suffix';
+    rest.textContent=text.slice(1);
+    heading.append(text[0],rest);
+    month.append(heading);
+    for(const {date,column,row} of days) {
+      const version=versions.find(c=>active(c,date));
+      const key=version?reportStatus(version,date):'unscheduled';
+      const cell=document.createElement('i');
+      cell.className=key;
+      cell.style.gridColumn=column;
+      cell.style.gridRow=row;
+      cell.dataset.date=date;
+      cell.title=dateText.format(parse(date))+' · '+labels[key];
+      cell.setAttribute('role','img');
+      cell.setAttribute('aria-label',cell.title);
+      month.append(cell);
     }
-    const version=versions.find(c=>active(c,date));
-    const key=version?reportStatus(version,date):'unscheduled';
-    const cell=place('i',column,row,key);
-    cell.dataset.date=date;
-    cell.title=dateText.format(parse(date))+' · '+labels[key];
-    cell.setAttribute('role','img');
-    cell.setAttribute('aria-label',cell.title);
+    map.append(month);
   }
   return section;
 }
 function render(data,now) {
   const grid=yearGrid(now);
   const {status:reportStatus}=report(data,now);
+  showScore(score(data.commitments,now,reportStatus));
+  const blocks=monthBlocks(grid);
   const sections=[];
   for(const [label,versions] of series(data.commitments,grid)) {
-    sections.push(heatmap(label,versions,grid,reportStatus));
+    sections.push(heatmap(label,versions,blocks,reportStatus,sections.length));
   }
   maps.replaceChildren(...sections);
 }

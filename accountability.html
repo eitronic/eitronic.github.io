@@ -1,9 +1,14 @@
 ---
 layout: default
-title: Accountability
-description: A year of daily activity for each public commitment.
+title: "Am I a Loser?"
+description: Daily completion rate and a year of activity for each commitment.
 permalink: /accountability/
 ---
+<section id="summary" hidden aria-live="polite">
+  <div class="standing"><h1 id="verdict"></h1><span id="rate"></span></div>
+  <div class="meter" aria-hidden="true"><div></div></div>
+  <div class="breakdown"><span id="counts"></span><span id="distance"></span></div>
+</section>
 <div id="maps" aria-label="Commitment heatmaps" role="region"></div>
 <p id="status" role="status" hidden></p>
 <noscript>Enable JavaScript to see the heatmaps.</noscript>

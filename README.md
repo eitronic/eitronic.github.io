@@ -28,9 +28,13 @@ All names, schedules, outcomes, revisions and commit timestamps are **public**. 
 
 ## Read the dashboard
 
+The score runs from December 16, 2026 and continues across heatmap years. Each scheduled day counts once. Finishing every checkbox available that day counts as a complete day, including any flexible goals shown that day. Days with nothing scheduled are excluded from the percentage. Today stays open until every item is done, a miss is recorded or the day ends in New York. An unreported day remains unreported in the heatmap but does not earn credit for full completion. Corrections recalculate the score.
+
+Winner means at least 80% of scheduled days were complete. Loser means below 80%. The countdown assumes the next scheduled days are all incomplete for a Winner or all complete for a Loser. It uses exact counts before rounding the display.
+
 Each commitment has one heatmap. From top to bottom the rows are M, T, W, Th, F, Sa, Su. Columns run left to right by week. The first year runs from December 16, 2026 through December 15, 2027, inclusive. A new year starts each December 16 in New York. Earlier records remain in the data repository and can still be corrected in the editor.
 
-Blue means completed and rust means explicitly missed. Blue-gray marks unreported days, outlined squares are unscheduled and light gray indicates upcoming days. Hover over a square to inspect the date and status. Changing a schedule without changing the name keeps the history together. Renaming preserves the old name on its original dates.
+Each commitment has a different color. Bright squares show completions, rust means explicitly missed, a muted shade marks unreported days, outlined squares are unscheduled and faint squares are upcoming. Hover over a square to inspect the date and status. Changing a schedule without changing the name keeps the history together. Renaming preserves the old name on its original dates.
 
 The dashboard polls while visible, initially every 20 seconds and then every two minutes when quiet. Other tabs on the same origin receive a refresh signal when available. Anonymous GitHub API limits apply. A cached fallback may be several minutes behind. The editor always reads the authenticated repository file.
 
@@ -69,4 +73,4 @@ node --input-type=module -e "import {validate} from './assets/model.js'; import 
 
 ## Development tests
 
-Run `node tests/model.mjs` with Node 22.12 or later. To exercise the editor against simulated GitHub responses, serve this directory with `python3 -m http.server 8029 --bind 127.0.0.1` and run `node tests/editor.cjs` in another terminal with Playwright and Chromium available. Use the live Pages build for the Jekyll templates. Testing real writes creates public history. See GitHub's [credential guidance](https://docs.github.com/en/rest/authentication/keeping-your-api-credentials-secure) and [Contents API](https://docs.github.com/en/rest/repos/contents).
+Run `node tests/model.mjs`, `node tests/calendar.mjs` and `node tests/score.mjs` with Node 22.12 or later. To exercise the editor against simulated GitHub responses, serve this directory with `python3 -m http.server 8029 --bind 127.0.0.1` and run `node tests/editor.cjs` in another terminal with Playwright and Chromium available. Use the live Pages build for the Jekyll templates. Testing real writes creates public history. See GitHub's [credential guidance](https://docs.github.com/en/rest/authentication/keeping-your-api-credentials-secure) and [Contents API](https://docs.github.com/en/rest/repos/contents).

@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {score,standing,firstDay} from '../assets/score.js';
+import {yearGrid,monthBlocks} from '../assets/calendar.js';
+import {report,shift} from '../assets/model.js';
+
+test('status uses the exact 80% boundary in both directions',()=>{
+  assert.deepEqual(standing(0,0),{result:'Pending',rate:null,distance:null});
+  assert.deepEqual(standing(4,5),{result:'Winner',rate:80,distance:1});
+  assert.equal(standing(3,4).distance,1);
+  assert.equal(standing(0,1).distance,4);
+  assert.equal(standing(8,8).distance,3);
+  assert.equal(standing(4,4).distance,2);
+  assert.equal(standing(7999,10000).result,'Loser');
+});
+test('countdown gives the first day across the cutoff for all first-year scores',()=>{
+  for(let n=1;n<=366;n++)for(let c=0;c<=n;c++) {
+    const {result,distance}=standing(c,n);
+    const after=k=>(c+(result==='Loser'?k:0))/(n+k)>=0.8?'Winner':'Loser';
+    assert.equal(after(0),result);
+    assert.equal(after(distance-1),result);
+    assert.notEqual(after(distance),result);
+  }
+});
+const schedule={type:'weekdays',weekdays:[0,1,2,3,4,5,6]};
+const items=[{id:'a',start_date:firstDay,schedule},{id:'b',start_date:firstDay,schedule}];
+const rec=(id,n,status='done')=>({commitment_id:id,date:shift(firstDay,n),status});
+function evaluate(cs,n,records) {
+  const now=shift(firstDay,n);
+  return score(cs,now,report({commitments:cs,records},now).status);
+}
+test('one score per day, open day, missed day, correction, and unreported day',()=>{
+  const list=[rec('a',0)];
+  assert.equal(evaluate(items,0,list).result,'Pending');
+  assert.equal(evaluate(items,1,list).result,'Loser');
+  assert.equal(evaluate(items,0,[...list,rec('b',0,'missed')]).distance,4);
+  list.push(rec('b',0));
+  assert.deepEqual(evaluate(items,0,list),{complete:1,tracked:1,elapsed:1,rate:100,result:'Winner',distance:1});
+  assert.equal(evaluate(items,1,list).rate,100);
+  assert.equal(evaluate(items,2,list).rate,50);
+  assert.equal(evaluate(items,2,[...list,rec('a',1),rec('b',1)]).rate,100);
+});
+test('historical schedules, days off, and annual rollover do not erase progress',()=>{
+  const changed=[{...items[0],end_date:firstDay},{...items[1],start_date:shift(firstDay,2),end_date:shift(firstDay,2)}];
+  const result=evaluate(changed,365,[rec('a',0),rec('b',2)]);
+  assert.equal(result.tracked,2);
+  assert.equal(result.elapsed,366);
+  assert.equal(result.rate,100);
+  assert.equal(evaluate([],1,[]).result,'Pending');
+});
+test('month gutters split partial weeks without losing any dates',()=>{
+  for(const now of [firstDay,'2028-02-29','2029-12-16']) {
+    const grid=yearGrid(now),blocks=monthBlocks(grid);
+    assert.equal(blocks.length,13);
+    assert.deepEqual(blocks.flatMap(b=>b.days.map(d=>d.date)),grid.days.map(d=>d.date));
+    for(const b of blocks){
+      assert.equal(new Set(b.days.map(d=>d.date.slice(0,7))).size,1);
+      assert.equal(b.days[0].column,1);
+      assert.equal(b.days.at(-1).column,b.columns);
+    }
+  }
+});
