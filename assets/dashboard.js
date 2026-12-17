@@ -17,7 +17,7 @@ function badge(k) {
   b.title=labels[k];
   return b;
 }
-let day,selected,cs,stats,old,loading=false;
+let day,selected,cs,stats,old,loading=false,timer,quiet=0,limitedUntil=0;
 function map(list,year,detail) {
   const [start,end]=bounds(year+'-01-01','year');
   const wrap=node('div',undefined,'scroll'), grid=node('div',undefined,'map');
@@ -156,27 +156,50 @@ if(!home) {
   $('filter').onchange=()=>{numbers();annual()};
   $('year').onchange=annual;
 }
+// Prefer the Contents API. The raw CDN can keep a previous revision for minutes.
+async function read() {
+  if(Date.now()>=limitedUntil) {
+    try {
+      const api='https://api.github.com/repos/eitronic/accountability-data/contents/public.json?ref=main';
+      const r=await fetch(api,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000),
+        headers:{Accept:'application/vnd.github.raw+json'}});
+      if(r.status===403||r.status===429) limitedUntil=Date.now()+120000;
+      if(r.ok) {
+        const remaining=r.headers.get('x-ratelimit-remaining');
+        if(remaining!==null&&Number(remaining)<12) quiet=10;
+        return {data:await r.json(),cached:false};
+      }
+    } catch { /* Public CDN fallback below. */ }
+  }
+  const r=await fetch('https://raw.githubusercontent.com/eitronic/accountability-data/main/public.json',
+    {cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});
+  if(!r.ok) throw Error();
+  return {data:await r.json(),cached:true};
+}
 async function refresh() {
   if(loading||document.hidden) return;
+  clearTimeout(timer);
   loading=true;
   try {
-    const url='https://raw.githubusercontent.com/eitronic/accountability-data/main/public.json?t='+Date.now();
-    const response=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
-    if(!response.ok) throw Error();
-    const now=today(), data=validate(await response.json(),now);
+    const result=await read(), now=today(), data=validate(result.data,now);
+    if(result.cached&&old&&old.updated_at && (!data.updated_at||data.updated_at<old.updated_at)) throw Error();
     if(!old||day!==now||old.updated_at!==data.updated_at) {
+      if(old&&quiet<10) quiet=0;
       if(!selected||selected===day) selected=now;
       day=now;
       render(data);
       old=data;
-    }
-    if(!home) $('status').textContent=(data.updated_at?'Updated '+new Date(data.updated_at).toLocaleString('en-US',{timeZone:zone,dateStyle:'medium',timeStyle:'short'})+' · ':'')+'New York time · Weeks start Monday';
+    } else quiet++;
+    if(!home) $('status').textContent=(result.cached?'Cached copy · May lag a few minutes · ':'')+(data.updated_at?'Updated '+new Date(data.updated_at).toLocaleString('en-US',{timeZone:zone,dateStyle:'medium',timeStyle:'short'})+' · ':'')+'New York time · Weeks start Monday';
   } catch {
     (home||$('status')).textContent=old?'Refresh failed. Showing the last available record.':'Public data unavailable. Retrying automatically.';
     if(home) old=null;
-  } finally {loading=false}
+  } finally {
+    loading=false;
+    timer=setTimeout(refresh,home||quiet>=5?120000:20000);
+  }
 }
 refresh();
-setInterval(refresh,home?60000:20000);
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('online',refresh);
+if('BroadcastChannel' in window) new BroadcastChannel('public-record').onmessage=refresh;

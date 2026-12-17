@@ -22,3 +22,4 @@ form input,form select,#sign{width:100%;min-height:48px}
 #when{margin:12px 0}
 @media(max-width:360px){#now{flex-basis:100%}}
 
+.heading a.brand{font-size:24px;font-weight:bold}

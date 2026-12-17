@@ -142,6 +142,11 @@ async function save(action) {
     const result=await github(endpoint,{branch:'main',sha,content:btoa(raw),message:'Update public record',author:identity,committer:identity});
     if(!result.content?.sha) throw Error('Save unconfirmed. Refresh before retrying.');
     data=next;sha=result.content.sha;
+    if('BroadcastChannel' in window) {
+      const channel=new BroadcastChannel('public-record');
+      channel.postMessage('refresh');
+      channel.close();
+    }
     if(action.type!=='record') $('entry').hidden=true;
     if(action.type==='add') $('date').value=day;
     say('Saved to GitHub. The public record refreshes automatically.');
