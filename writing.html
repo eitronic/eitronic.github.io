@@ -1,0 +1,12 @@
+---
+layout: default
+title: Writing
+description: Browse essays and notes in reverse chronological order.
+permalink: /writing/
+---
+<h1>Writing<span>.</span></h1>
+{% for entry in site.posts %}
+{% assign year = entry.date | date: "%Y" %}
+{% if year != prev_year %}<h2 class="ruled">{{ year }}</h2>{% assign prev_year = year %}{% endif %}
+{% include row.html %}
+{% else %}<p>No essays published yet.</p>{% endfor %}

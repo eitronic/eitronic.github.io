@@ -1,0 +1,1 @@
+<a class="entry" href="{{ entry.url | escape }}"><time datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: "%b %-d, %Y" }}</time><div><h3>{{ entry.title | escape }}</h3><p>{{ entry.description | default: entry.excerpt | strip_html | normalize_whitespace | truncatewords: 26 | escape }}</p></div><span aria-hidden="true">↗</span></a>

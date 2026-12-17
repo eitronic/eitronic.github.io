@@ -1,0 +1,19 @@
+title: eitronic
+description: Essays, notes and a public record of personal commitments.
+url: https://eitronic.github.io
+baseurl: ""
+timezone: America/New_York
+lang: en-US
+markdown: kramdown
+permalink: /writing/:year/:month/:day/:title/
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+exclude: [README.md, tests]

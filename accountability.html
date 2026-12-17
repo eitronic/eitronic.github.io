@@ -1,0 +1,28 @@
+---
+layout: default
+title: Accountability
+description: Current targets, daily check-ins and annual activity, by commitment.
+permalink: /accountability/
+---
+<h1>Accountability<span>.</span></h1>
+<p id="status" role="status">Loading the public record…</p>
+<noscript>Enable JavaScript to view daily activity.</noscript>
+<div id="record" hidden>
+<section class="ruled"><div class="heading"><h2>Current commitments</h2><span id="today"></span></div><div id="active"></div></section>
+<section class="ruled">
+<div class="heading"><h2>Daily history</h2><div class="controls"><button id="prev" aria-label="Previous week">←</button><button id="now">Today</button><button id="next" aria-label="Next week">→</button></div></div>
+<label class="controls">Week of <input type="date" id="date" aria-label="Choose a date"></label>
+<div id="history" class="scroll"></div>
+<div class="legend" id="key"></div>
+</section>
+<section class="ruled"><div class="heading"><h2>Completion statistics</h2><select aria-label="Select commitment" id="filter"></select></div>
+<p id="period"></p><div id="stats"></div>
+<details><summary>How the numbers work</summary>
+<p>Each period includes the selected day and runs through today at the latest. Weeks start Monday. The rate is completions divided by completions plus explicit misses. Unreported days are counted separately. A dash means there are no reports to score.</p>
+<p>Targets count distinct days. Weekly and monthly goals can be met on any day in the period. Progress uses the full target even in a partial period. A missed day never appears automatically. An edit starts a new tracking period, leaving the prior schedule in history.</p></details>
+</section>
+<section class="ruled"><div class="heading"><h2>Annual activity</h2><select id="year" aria-label="Activity year"></select></div>
+<p>Choose a square to view that week. Darker blue means more completions.</p>
+<div id="maps"></div></section>
+</div>
+<script type="module" src="/assets/dashboard.js"></script>

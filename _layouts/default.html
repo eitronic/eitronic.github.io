@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#faf9f5">
+{% seo %}
+{% feed_meta %}
+<link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header><nav class="wrap" aria-label="Main">
+<a href="/" class="brand"><img src="/assets/sun.svg" width="39" height="39" alt="">{{ site.title | escape }}</a>
+<div><a href="/" {% if page.url == '/' %}aria-current="page"{% endif %}>Home</a>
+<a href="/writing/" {% if page.url contains '/writing/' %}aria-current="page"{% endif %}>Writing</a>
+<a href="/accountability/" {% if page.url == '/accountability/' %}aria-current="page"{% endif %}>Accountability</a></div>
+</nav></header>
+<main id="main" class="wrap">{{ content }}</main>
+<footer class="wrap"><span>© {{ site.time | date: "%Y" }} {{ site.title | escape }}</span><a href="/feed.xml"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="3" cy="15" r="1.7" fill="currentColor"/><path d="M2 8a8 8 0 0 1 8 8M2 2a14 14 0 0 1 14 14" stroke="currentColor" stroke-width="2"/></svg> RSS feed</a></footer>
+</body></html>
