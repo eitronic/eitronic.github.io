@@ -1,4 +1,4 @@
-import {validate,report,today,week,bounds,shift,parse,active,weekday,valid,zone} from './model.js';
+import {validate,report,today,week,bounds,shift,parse,active,weekday,valid,zone} from './model.js?v=2';
 
 const $=id=>document.getElementById(id);
 const home=$('overview');
@@ -97,6 +97,16 @@ function numbers() {
     box.append(node('span',title),node('strong',t.rate),node('small',t.done+' completed · '+t.missed+' missed'),node('small',t.unknown+' unreported'));
     $('stats').append(box);
   }
+  $('goals').replaceChildren();
+  for(const c of filtered()) {
+    if(c.schedule.type==='weekdays') continue;
+    const {total,goal,result,range}=stats.progress(c,selected);
+    if(c.start_date>range[1]||c.end_date<range[0]) continue;
+    const item=node('p');
+    item.append(node('strong',c.label), ' · '+(c.schedule.type==='weekly_target'?'Week':'Month')+
+      ' of '+format(range[0])+' · '+total+' / '+goal+' days · '+result);
+    $('goals').append(item);
+  }
 }
 function annual() {
   const year=$('year').value;
@@ -128,9 +138,9 @@ function render(data) {
   $('active').replaceChildren();
   if(!current.length) $('active').append(node('p','No active commitments yet.'));
   for(const c of current) {
-    const {total,goal}=stats.progress(c),k=stats.status(c,day);
+    const {total,goal,result}=stats.progress(c),k=stats.status(c,day);
     const row=node('div',undefined,'progress'),name=node('div'),bar=node('progress');
-    name.append(node('h3',c.label),node('small',c.description+' · Today · '+labels[k]));
+    name.append(node('h3',c.label),node('small',c.description+' · Today · '+labels[k]+(c.schedule.type==='weekdays'?'':' · '+result)));
     bar.max=goal||1;bar.value=total;bar.setAttribute('aria-label',c.label+' progress');
     row.append(name,badge(k),bar,node('strong',goal?total+' / '+goal:'—'));
     $('active').append(row);

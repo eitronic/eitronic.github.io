@@ -112,12 +112,14 @@ export function report(data,now=today()) {
     t.rate=t.done+t.missed?Math.round(100*t.done/(t.done+t.missed))+'%':'—';
     return t;
   }
-  function progress(c) {
+  function progress(c,at=now) {
     const s=c.schedule;
-    const range=s.type==='weekdays'?[now,now]:bounds(now,s.type==='weekly_target'?'week':'month');
-    const goal=s.type==='weekdays'?Number(scheduled(c,now)):Math.min(s.target,(parse(range[1])-parse(range[0]))/86400000+1);
-    const total=totals([c],range).done;
-    return {total,goal};
+    const range=s.type==='weekdays'?[at,at]:bounds(at,s.type==='weekly_target'?'week':'month');
+    const goal=s.type==='weekdays'?Number(scheduled(c,at)):Math.min(s.target,(parse(range[1])-parse(range[0]))/86400000+1);
+    const {done:total,unknown}=totals([c],range);
+    const closed=range[1]<now||c.end_date&&c.end_date<=now;
+    const result=!goal?'Unscheduled':total>=goal?'Target met':!closed?'In progress':unknown?'Incomplete reports':'Below target';
+    return {total,goal,result,range};
   }
   return {status,totals,progress};
 }

@@ -53,3 +53,15 @@ test('reject private fields, malformed dates, unsolicited records and invalid ta
  const x=update(d,record('2026-03-08'));
  assert.throws(()=>validate({...x,records:[...x.records,...x.records]},'2026-03-08'));
 });
+test('past goal results distinguish insufficient evidence from a confirmed shortfall',()=>{
+ const now='2026-03-08',seed=update(base,add(weekly));
+ const c=seed.commitments[0];
+ const progress=d=>report(d,now).progress(c,'2026-02-03').result;
+ assert.equal(progress(seed),'Incomplete reports');
+ let x=seed;
+ for(let i=2;i<=8;i++)x=update(x,{...record('2026-02-0'+i,'missed'),id:c.id});
+ assert.equal(progress(x),'Below target');
+ for(let i=2;i<=4;i++)x=update(x,{...record('2026-02-0'+i),id:c.id});
+ assert.equal(progress(x),'Target met');
+ assert.equal(report(x,now).progress(c).result,'In progress');
+});
