@@ -31,10 +31,10 @@ export function score(commitments,now,status) {
   return {complete,tracked,elapsed,...standing(complete,tracked)};
 }
 
-export function summaryText({complete,tracked,result,distance},commitments,now,status) {
+export function summaryText({complete,tracked,result,distance,rate},commitments,now,status) {
   if(!tracked) return {
     verdict:'Today is your first chance.',
-    counts:'0/0 days doing what you said you would do',
+    counts:'No scheduled days counted yet.',
     condition:'You will become a winner if you check off everything on your first scheduled day.'
   };
   const winning=result==='Winner';
@@ -42,12 +42,14 @@ export function summaryText({complete,tracked,result,distance},commitments,now,s
   const todayOpen=current.includes('unknown')&&!current.includes('missed');
   const tomorrow=shift(now,1);
   const next=todayOpen?'today':commitments.some(c=>scheduled(c,tomorrow))?'tomorrow':'on your next scheduled day';
-  const when=distance===1?next:'on each of the next '+distance+' scheduled days';
+  const when=distance===1?next:'for '+distance+' scheduled days in a row, starting '+next;
+  // Keep rounding from putting a losing score at the winning threshold.
+  const percent=rate<80&&rate>=79.95?'<80%':rate.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
   return {
     verdict:'Today, you are a '+result.toLowerCase()+', but what about tomorrow?',
-    counts:complete+'/'+tracked+' days doing what you said you would do',
+    counts:'You did what you said you would do on '+percent+' of scheduled days ('+complete+'/'+tracked+').',
     condition:winning
-      ? 'You will become a loser if you leave anything unchecked '+when+'.'
+      ? 'You will become a loser if you leave '+(distance===1?'anything unchecked ':'at least one item unchecked each day ')+when+'.'
       : 'You will become a winner if you check everything off '+when+'.'
   };
 }

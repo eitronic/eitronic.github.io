@@ -1,6 +1,6 @@
 import {validate,report,today,parse,active} from './model.js?v=2';
 import {yearGrid,series} from './calendar.js?v=3';
-import {score,summaryText} from './score.js?v=3';
+import {score,summaryText} from './score.js?v=4';
 
 const maps=document.getElementById('maps');
 const status=document.getElementById('status');
@@ -15,10 +15,6 @@ function showScore({result,rate},{verdict,counts,condition}) {
   summary.dataset.result=result;
   summary.hidden=false;
   document.getElementById('verdict').textContent=verdict;
-  const percent=document.getElementById('rate');
-  // Do not let a rounded percentage contradict the threshold.
-  percent.textContent=rate===null?'—':rate<80&&rate>=79.95?'<80%':
-    rate.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
   summary.querySelector('.meter div').style.width=(rate??0)+'%';
   document.getElementById('counts').textContent=counts;
   document.getElementById('distance').textContent=condition;
