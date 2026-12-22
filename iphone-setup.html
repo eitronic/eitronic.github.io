@@ -1,0 +1,32 @@
+---
+layout: default
+title: iPhone check-in setup
+permalink: /iphone-check-in/
+sitemap: false
+---
+<h1>Daily check-in on iPhone</h1>
+<ol>
+  <li>Install the free <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable app</a>. Copy the script below, then open Scriptable, tap <b>+</b>, paste it into the editor, and name it <b>Daily Check-in</b>.</li>
+  <li><a href="https://github.com/settings/personal-access-tokens/new?name=iPhone+check-in&amp;target_name=eitronic&amp;contents=write">Create a dedicated fine-grained GitHub token</a>. Select <b>Only select repositories</b> and <b>accountability-data</b> only. Grant <b>Contents → Read and write</b>. Choose <b>No expiration</b> if you want to avoid scheduled renewal.</li>
+  <li>Run <b>Daily Check-in</b> and paste the token into its secure prompt. Tap <b>Set daily reminder</b>, choose a time, and allow notifications for Scriptable. Tap “Did you do it today?” when it appears to open the checklist.</li>
+</ol>
+<p>Tap a commitment to save it immediately. Tap it again to clear it. The reminder follows your phone’s local time. Check-ins use New York dates.</p>
+<p>For a Home Screen icon, make a shortcut that opens <code>scriptable:///run/Daily%20Check-in</code>, then <a href="https://support.apple.com/guide/shortcuts/add-a-shortcut-to-the-home-screen-apd735880972/ios">add it to your Home Screen</a>.</p>
+<p>Scriptable keeps the token in Keychain. GitHub can revoke it after a year without use. If you lose the phone, revoke the token in <a href="https://github.com/settings/personal-access-tokens">GitHub settings</a>.</p>
+<p><button type="button" id="copy-script">Copy Scriptable code</button> <a href="/iphone-check-in.js">Open script</a></p>
+<p id="copy-status" role="status" hidden></p>
+<script>
+document.querySelector('#copy-script').addEventListener('click', async () => {
+  const status = document.querySelector('#copy-status');
+  status.hidden = false;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'text/plain': fetch('/iphone-check-in.js').then(async response => {
+      if (!response.ok) throw Error();
+      return new Blob([await response.text()], {type:'text/plain'});
+    })})]);
+    status.textContent = 'Copied. Paste into the Scriptable editor.';
+  } catch {
+    status.textContent = 'Open the script using the link above, then select and copy its text.';
+  }
+});
+</script>

@@ -15,6 +15,10 @@ The site opens in dark mode, including the check-in page. Use the moon at the up
 3. Open [Daily check-in](https://eitronic.github.io/check-in/) directly and sign in. Bookmark it on desktop. On iPhone open it in Safari, tap Share, then Add to Home Screen and Add. Choose Open as Web App if offered. An internet connection is required.
 4. Sign out when finished. The app keeps its token in JavaScript memory and sends it only to api.github.com over HTTPS. It clears the session on page exit, reload, or after about 15 minutes without an API request. A password manager can remember it separately. On expiry create a replacement, update your password manager and revoke the old token under [GitHub settings](https://github.com/settings/personal-access-tokens). Revoke immediately if exposed.
 
+### Quick check-in on iPhone
+
+Use the [iPhone setup page](https://eitronic.github.io/iphone-check-in/) for a daily notification that opens today's checklist in Scriptable. The script saves directly to the same data file and uses the same New York day and validation as the web editor. Use the web editor for schedule changes and historical corrections. The script stores its dedicated GitHub credential in Scriptable's Keychain. Revoke it in GitHub settings when retiring the phone or this integration, and disable Scriptable notifications in iPhone Settings if you no longer want the reminder.
+
 The login page and its code are public. GitHub verifies your account and enforces write permissions. A read-only owner token may authenticate but cannot save. Anyone who obtains a write token can modify the entire selected data repository directly. Keep the site and data repositories owner-controlled, review any proposed changes, avoid third-party scripts on the same origin and protect the GitHub account with two-factor authentication. The UI uses no analytics, cookies, service workers or browser storage for secrets.
 
 ## Check in
