@@ -35,7 +35,7 @@ export function summaryText({complete,tracked,result,distance,rate},commitments,
   if(!tracked) return {
     verdict:'Today is your first chance.',
     counts:'No scheduled days counted yet.',
-    condition:'You will become a winner if you check off everything on your first scheduled day.'
+    condition:'In order to become a winner, you need to check off everything on your first scheduled day.'
   };
   const winning=result==='Winner';
   const current=commitments.filter(c=>scheduled(c,now)).map(c=>status(c,now));
@@ -49,7 +49,7 @@ export function summaryText({complete,tracked,result,distance,rate},commitments,
     verdict:'Today, you are a '+result.toLowerCase()+', but what about tomorrow?',
     counts:'You did what you said you would do on '+percent+' of scheduled days ('+complete+'/'+tracked+').',
     condition:winning
-      ? 'You will become a loser if you leave '+(distance===1?'anything unchecked ':'at least one item unchecked each day ')+when+'.'
-      : 'You will become a winner if you check everything off '+when+'.'
+      ? 'In order to become a loser, you need to leave '+(distance===1?'at least one item unchecked ':'at least one item unchecked each day ')+when+'.'
+      : 'In order to become a winner, you need to check everything off '+when+'.'
   };
 }

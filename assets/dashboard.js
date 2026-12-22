@@ -1,6 +1,6 @@
 import {validate,report,today,parse,active} from './model.js?v=2';
 import {yearGrid,series} from './calendar.js?v=3';
-import {score,summaryText} from './score.js?v=4';
+import {score,summaryText} from './score.js?v=5';
 
 const maps=document.getElementById('maps');
 const status=document.getElementById('status');

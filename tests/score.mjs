@@ -61,13 +61,13 @@ test('summary follows the score, open days and schedule',()=>{
   assert.deepEqual(text(1,1),{
     verdict:'Today, you are a winner, but what about tomorrow?',
     counts:'You did what you said you would do on 100% of scheduled days (1/1).',
-    condition:'You will become a loser if you leave anything unchecked tomorrow.'
+    condition:'In order to become a loser, you need to leave at least one item unchecked tomorrow.'
   });
-  assert.equal(text(4,5,'unknown').condition,'You will become a loser if you leave anything unchecked today.');
-  assert.equal(text(3,4).condition,'You will become a winner if you check everything off tomorrow.');
-  assert.equal(text(0,1,'missed').condition,'You will become a winner if you check everything off for 4 scheduled days in a row, starting tomorrow.');
-  assert.equal(text(4,4).condition,'You will become a loser if you leave at least one item unchecked each day for 2 scheduled days in a row, starting tomorrow.');
-  assert.equal(text(1,1,'done',[]).condition,'You will become a loser if you leave anything unchecked on your next scheduled day.');
+  assert.equal(text(4,5,'unknown').condition,'In order to become a loser, you need to leave at least one item unchecked today.');
+  assert.equal(text(3,4).condition,'In order to become a winner, you need to check everything off tomorrow.');
+  assert.equal(text(0,1,'missed').condition,'In order to become a winner, you need to check everything off for 4 scheduled days in a row, starting tomorrow.');
+  assert.equal(text(4,4).condition,'In order to become a loser, you need to leave at least one item unchecked each day for 2 scheduled days in a row, starting tomorrow.');
+  assert.equal(text(1,1,'done',[]).condition,'In order to become a loser, you need to leave at least one item unchecked on your next scheduled day.');
   assert.equal(text(3,4).counts,'You did what you said you would do on 75% of scheduled days (3/4).');
   assert.match(text(1,5,'unknown').counts,/20% of scheduled days \(1\/5\)/);
   assert.match(text(1,5,'unknown').condition,/15 scheduled days in a row, starting today/);
