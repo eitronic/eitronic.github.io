@@ -1,6 +1,6 @@
 import {validate,report,today,parse,active} from './model.js?v=2';
 import {yearGrid,series} from './calendar.js?v=3';
-import {score,summaryText} from './score.js?v=5';
+import {score,summaryText} from './score.js?v=6';
 
 const maps=document.getElementById('maps');
 const status=document.getElementById('status');
@@ -8,6 +8,10 @@ const weekdays=['M','T','W','Th','F','Sa','Su'];
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const labels={done:'Completed',missed:'Missed',unknown:'Not yet recorded',unscheduled:'Unscheduled',future:'Upcoming'};
 const dateText=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',dateStyle:'full'});
+const heatmapCopy=new Map([
+  ['Exercise',{title:'Move',tagline:'Walk, Lift, Run, Stretch, whatever, just move your body intentionally for at least 30 minutes'}],
+  ['Read One Chapter',{title:'Read',tagline:'Read a book or article leisurely, 30 minutes'}]
+]);
 let day,old,loading=false,timer,quiet=0,limitedUntil=0;
 
 function showScore({result,rate},{verdict,counts,condition}) {
@@ -24,11 +28,19 @@ function heatmap(label,versions,grid,reportStatus,index) {
   const section=document.createElement('section');
   // Give each series its own hue, evenly distributed as new names are added.
   section.style.setProperty('--hue',String(Math.round((203+index*137.508)%360)));
+  const copy=heatmapCopy.get(label);
   const name=document.createElement('h2');
-  name.textContent=label;
+  name.textContent=copy?.title??label;
+  section.append(name);
+  if(copy) {
+    const tagline=document.createElement('p');
+    tagline.className='map-tagline';
+    tagline.textContent=copy.tagline;
+    section.append(tagline);
+  }
   const map=document.createElement('div');
   map.className='map';
-  section.append(name,map);
+  section.append(map);
   map.style.setProperty('--weeks',grid.columns);
   function place(tag,cls,column,row) {
     const el=document.createElement(tag);

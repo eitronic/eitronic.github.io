@@ -1,4 +1,6 @@
-import {scheduled,shift} from './model.js?v=2';
+import {parse,scheduled,shift} from './model.js?v=2';
+
+const winnerDate=new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'});
 
 export const firstDay='2026-12-16';
 
@@ -31,6 +33,14 @@ export function score(commitments,now,status) {
   return {complete,tracked,elapsed,...standing(complete,tracked)};
 }
 
+function projectedWinnerDate(commitments,start,days) {
+  const upcoming=commitments.filter(c=>!c.end_date||c.end_date>=start);
+  for(let date=start;upcoming.some(c=>!c.end_date||c.end_date>=date);date=shift(date,1)) {
+    if(upcoming.some(c=>scheduled(c,date))&&--days===0) return date;
+  }
+  return null;
+}
+
 export function summaryText({complete,tracked,result,distance,rate},commitments,now,status) {
   if(!tracked) return {
     verdict:'Today is your first chance.',
@@ -43,6 +53,8 @@ export function summaryText({complete,tracked,result,distance,rate},commitments,
   const tomorrow=shift(now,1);
   const next=todayOpen?'today':commitments.some(c=>scheduled(c,tomorrow))?'tomorrow':'on your next scheduled day';
   const when=distance===1?next:'for '+distance+' scheduled days in a row, starting '+next;
+  const projected=winning?null:projectedWinnerDate(commitments,todayOpen?now:tomorrow,distance);
+  const streak=distance===1?'on your next scheduled day':'for '+distance+' scheduled days in a row';
   // Keep rounding from putting a losing score at the winning threshold.
   const percent=rate<80&&rate>=79.95?'<80%':rate.toLocaleString('en-US',{maximumFractionDigits:1})+'%';
   return {
@@ -50,6 +62,9 @@ export function summaryText({complete,tracked,result,distance,rate},commitments,
     counts:'You did what you said you would do on '+percent+' of scheduled days ('+complete+'/'+tracked+').',
     condition:winning
       ? 'In order to become a loser, you need to leave '+(distance===1?'at least one item unchecked ':'at least one item unchecked each day ')+when+'.'
-      : 'In order to become a winner, you need to check everything off '+when+'.'
+      : projected
+        ? 'The soonest you could become a winner is '+winnerDate.format(parse(projected))+
+          ' if you do what you said you would do '+streak+'.'
+        : 'You don’t have enough upcoming scheduled days to become a winner.'
   };
 }

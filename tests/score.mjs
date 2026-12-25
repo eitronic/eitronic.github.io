@@ -64,13 +64,25 @@ test('summary follows the score, open days and schedule',()=>{
     condition:'In order to become a loser, you need to leave at least one item unchecked tomorrow.'
   });
   assert.equal(text(4,5,'unknown').condition,'In order to become a loser, you need to leave at least one item unchecked today.');
-  assert.equal(text(3,4).condition,'In order to become a winner, you need to check everything off tomorrow.');
-  assert.equal(text(0,1,'missed').condition,'In order to become a winner, you need to check everything off for 4 scheduled days in a row, starting tomorrow.');
+  assert.equal(text(3,4).condition,'The soonest you could become a winner is December 17, 2026 if you do what you said you would do on your next scheduled day.');
+  assert.equal(text(0,1,'missed').condition,'The soonest you could become a winner is December 20, 2026 if you do what you said you would do for 4 scheduled days in a row.');
   assert.equal(text(4,4).condition,'In order to become a loser, you need to leave at least one item unchecked each day for 2 scheduled days in a row, starting tomorrow.');
   assert.equal(text(1,1,'done',[]).condition,'In order to become a loser, you need to leave at least one item unchecked on your next scheduled day.');
   assert.equal(text(3,4).counts,'You did what you said you would do on 75% of scheduled days (3/4).');
   assert.match(text(1,5,'unknown').counts,/20% of scheduled days \(1\/5\)/);
-  assert.match(text(1,5,'unknown').condition,/15 scheduled days in a row, starting today/);
+  assert.match(text(1,5,'unknown').condition,/December 30, 2026.*15 scheduled days in a row/);
   assert.match(text(7999,10000).counts,/<80%/);
   assert.equal(text(3,4).verdict,'Today, you are a loser, but what about tomorrow?');
+});
+
+test('winner projection skips days off and handles a schedule that ends too soon',()=>{
+  const weekdays={type:'weekdays',weekdays:[1,2,3,4,5]};
+  const friday='2026-12-18';
+  const list=[{...items[0],schedule:weekdays}];
+  const losing={complete:0,tracked:1,...standing(0,1)};
+  assert.match(summaryText(losing,list,friday,()=> 'unknown').condition,/December 23, 2026/);
+  assert.match(summaryText(losing,list,friday,()=> 'missed').condition,/December 24, 2026/);
+  const retired=[{...list[0],end_date:friday}];
+  assert.equal(summaryText(losing,retired,friday,()=> 'unknown').condition,
+    'You don’t have enough upcoming scheduled days to become a winner.');
 });
