@@ -80,7 +80,9 @@ summary{color:var(--blue);padding:12px 0}
   #verdict{font-size:clamp(20px,5.8vw,25px)}
 }
 #maps section+section{margin-top:clamp(34px,5vw,56px)}
-#maps h2{font-size:clamp(26px,4vw,34px);margin-bottom:12px}
+#maps h2{font-size:clamp(26px,4vw,34px)}
+.map-tagline{font-size:.875rem;margin:4px 0 0}
+#maps .map{margin-top:12px}
 .map{
   --axis:24px;
   --gap:clamp(1px,.22vw,3px);
